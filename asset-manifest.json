@@ -1,13 +1,25 @@
 {
   "files": {
-    "main.css": "/crypto_dashboard_2023/static/css/main.edb53a39.css",
-    "main.js": "/crypto_dashboard_2023/static/js/main.5693faea.js",
+    "main.css": "/crypto_dashboard_2023/static/css/main.c2eac7bc.css",
+    "main.js": "/crypto_dashboard_2023/static/js/main.81d4e51d.js",
+    "static/js/24.f111ad19.chunk.js": "/crypto_dashboard_2023/static/js/24.f111ad19.chunk.js",
+    "static/js/826.b20d7ff9.chunk.js": "/crypto_dashboard_2023/static/js/826.b20d7ff9.chunk.js",
+    "static/js/44.577e6c18.chunk.js": "/crypto_dashboard_2023/static/js/44.577e6c18.chunk.js",
+    "static/js/805.06e98998.chunk.js": "/crypto_dashboard_2023/static/js/805.06e98998.chunk.js",
+    "static/js/595.3080adaa.chunk.js": "/crypto_dashboard_2023/static/js/595.3080adaa.chunk.js",
+    "static/js/861.f46e4581.chunk.js": "/crypto_dashboard_2023/static/js/861.f46e4581.chunk.js",
     "index.html": "/crypto_dashboard_2023/index.html",
-    "main.edb53a39.css.map": "/crypto_dashboard_2023/static/css/main.edb53a39.css.map",
-    "main.5693faea.js.map": "/crypto_dashboard_2023/static/js/main.5693faea.js.map"
+    "main.c2eac7bc.css.map": "/crypto_dashboard_2023/static/css/main.c2eac7bc.css.map",
+    "main.81d4e51d.js.map": "/crypto_dashboard_2023/static/js/main.81d4e51d.js.map",
+    "24.f111ad19.chunk.js.map": "/crypto_dashboard_2023/static/js/24.f111ad19.chunk.js.map",
+    "826.b20d7ff9.chunk.js.map": "/crypto_dashboard_2023/static/js/826.b20d7ff9.chunk.js.map",
+    "44.577e6c18.chunk.js.map": "/crypto_dashboard_2023/static/js/44.577e6c18.chunk.js.map",
+    "805.06e98998.chunk.js.map": "/crypto_dashboard_2023/static/js/805.06e98998.chunk.js.map",
+    "595.3080adaa.chunk.js.map": "/crypto_dashboard_2023/static/js/595.3080adaa.chunk.js.map",
+    "861.f46e4581.chunk.js.map": "/crypto_dashboard_2023/static/js/861.f46e4581.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.edb53a39.css",
-    "static/js/main.5693faea.js"
+    "static/css/main.c2eac7bc.css",
+    "static/js/main.81d4e51d.js"
   ]
 }
