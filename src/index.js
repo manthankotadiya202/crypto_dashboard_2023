@@ -1,14 +1,19 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
+import { CssBaseline, ThemeProvider } from "@mui/material";
 import "./index.css";
 import App from "./App";
-import CryptoContext from "./CryptoContext";
+import theme from "./theme";
+import { CryptoProvider } from "./context/CryptoContext";
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
   <React.StrictMode>
-    <CryptoContext>
-      <App />
-    </CryptoContext>
+    <ThemeProvider theme={theme}>
+      <CssBaseline />
+      <CryptoProvider>
+        <App />
+      </CryptoProvider>
+    </ThemeProvider>
   </React.StrictMode>
 );

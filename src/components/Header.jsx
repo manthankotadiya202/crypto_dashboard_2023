@@ -1,143 +1,131 @@
-import { alpha, makeStyles, createTheme } from "@material-ui/core/styles";
-import { useContext } from "react";
+import React, { useEffect, useRef } from "react";
+import { Link as RouterLink, useLocation } from "react-router-dom";
 import {
   AppBar,
+  Box,
+  InputAdornment,
+  MenuItem,
+  TextField,
   Toolbar,
   Typography,
-  InputBase,
-  Select,
-  MenuItem,
-  ThemeProvider,
-} from "@material-ui/core";
-import SearchIcon from "@material-ui/icons/Search";
-import React from "react";
-import { useNavigate } from "react-router-dom";
-import { CryptoState } from "../CryptoContext";
-import { searchContext } from "../SearchContext";
+} from "@mui/material";
+import SearchIcon from "@mui/icons-material/Search";
+import { useCrypto } from "../context/CryptoContext";
+import { CURRENCIES } from "../utils/format";
+import { palette } from "../theme";
 
-const useStyles = makeStyles((theme) => ({
-  title: {
-    flexGrow: 1,
-    [theme.breakpoints.up("sm")]: {
-      display: "block",
-    },
-    cursor: "pointer",
-    fontWeight: "bold",
-    color: "gold",
-  },
-  search: {
-    position: "relative",
-    borderRadius: theme.shape.borderRadius,
-    backgroundColor: alpha(theme.palette.common.white, 0.15),
-    "&:hover": {
-      backgroundColor: alpha(theme.palette.common.white, 0.25),
-    },
-    marginLeft: 0,
-    width: "100%",
-    [theme.breakpoints.up("sm")]: {
-      marginLeft: theme.spacing(1),
-      width: "auto",
-    },
-  },
-  searchIcon: {
-    padding: theme.spacing(0, 2),
-    height: "100%",
-    position: "absolute",
-    pointerEvents: "none",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  inputRoot: {
-    color: "gold",
-  },
-  inputInput: {
-    padding: theme.spacing(1, 1, 1, 0),
-    color: "gold",
+export default function Header() {
+  const { currency, setCurrency, search, setSearch } = useCrypto();
+  const { pathname } = useLocation();
+  const isHome = pathname === "/";
+  const inputRef = useRef(null);
 
-    // vertical padding + font size from searchIcon
-    paddingLeft: `calc(1em + ${theme.spacing(4)}px)`,
-    transition: theme.transitions.create("width"),
-    width: "100%",
-    [theme.breakpoints.up("sm")]: {
-      width: "12ch",
-      "&:focus": {
-        width: "20ch",
-      },
-    },
-  },
-}));
-
-const Header = () => {
-  const classes = useStyles();
-
-  const navigate = useNavigate();
-  // const { id } = useParams();
-
-  const { setSearch, isSearch } = useContext(searchContext);
-
-  const { currency, setCurrency } = CryptoState();
-  const darkTheme = createTheme({
-    palette: {
-      primary: {
-        main: "#fff",
-      },
-      type: "dark",
-    },
-  });
+  // Press "/" anywhere on the home page to jump to search.
+  useEffect(() => {
+    if (!isHome) return undefined;
+    const onKey = (e) => {
+      const tag = document.activeElement?.tagName;
+      if (e.key === "/" && tag !== "INPUT" && tag !== "TEXTAREA") {
+        e.preventDefault();
+        inputRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isHome]);
 
   return (
-    <>
-      <ThemeProvider theme={darkTheme}>
-        <AppBar color="transparent" position="static">
-          <div>
-            <Toolbar>
-              <Typography
-                component="div"
-                onClick={() => navigate("/")}
-                className={classes.title}
-              >
-                <h2>Crypto DashBoard</h2>
-              </Typography>
+    <AppBar
+      position="sticky"
+      elevation={0}
+      sx={{
+        bgcolor: "rgba(15,20,27,0.85)",
+        backdropFilter: "blur(10px)",
+        borderBottom: `1px solid ${palette.rule}`,
+      }}
+    >
+      <Toolbar sx={{ gap: 2, maxWidth: 1280, width: "100%", mx: "auto" }}>
+        <Typography
+          component={RouterLink}
+          to="/"
+          variant="h6"
+          aria-label="Crypto Dashboard home"
+          sx={{
+            color: "text.primary",
+            textDecoration: "none",
+            display: "flex",
+            alignItems: "center",
+            gap: 1,
+            mr: "auto",
+          }}
+        >
+          <Box
+            aria-hidden
+            sx={{
+              width: 22,
+              height: 22,
+              borderRadius: "50%",
+              border: `3px solid ${palette.gold}`,
+              boxShadow: `inset 0 0 0 3px ${palette.night}, inset 0 0 0 8px ${palette.gold}`,
+            }}
+          />
+          <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>
+            Crypto Dashboard
+          </Box>
+        </Typography>
 
-              {isSearch && (
-                <div className={classes.search}>
-                  <div className={classes.searchIcon}>
-                    <SearchIcon />
-                  </div>
-                  <InputBase
-                    placeholder="Search Coin…"
-                    classes={{
-                      root: classes.inputRoot,
-                      input: classes.inputInput,
+        {isHome && (
+          <TextField
+            inputRef={inputRef}
+            size="small"
+            placeholder="Search coins"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            inputProps={{ "aria-label": "Search coins" }}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon fontSize="small" />
+                </InputAdornment>
+              ),
+              endAdornment: (
+                <InputAdornment position="end">
+                  <Box
+                    component="kbd"
+                    sx={{
+                      display: { xs: "none", md: "inline-block" },
+                      px: 0.75,
+                      border: `1px solid ${palette.rule}`,
+                      borderRadius: 1,
+                      fontSize: 12,
+                      color: "text.secondary",
+                      fontFamily: "inherit",
                     }}
-                    style={{ border: "1px solid gold" }}
-                    inputProps={{ "aria-label": "search" }}
-                    onChange={(e) => setSearch(e.target.value)}
-                  />
-                </div>
-              )}
-              <Select
-                variant="outlined"
-                style={{
-                  width: 100,
-                  height: 40,
-                  marginLeft: 15,
-                  color: "gold",
-                  border: "1px solid gold",
-                }}
-                value={currency}
-                onChange={(e) => setCurrency(e.target.value)}
-              >
-                <MenuItem value={"USD"}>USD</MenuItem>
-                <MenuItem value={"INR"}>INR</MenuItem>
-                <MenuItem value={"CAD"}>CAD</MenuItem>
-              </Select>
-            </Toolbar>
-          </div>
-        </AppBar>
-      </ThemeProvider>
-    </>
+                  >
+                    /
+                  </Box>
+                </InputAdornment>
+              ),
+            }}
+            sx={{ flex: { xs: 1, sm: "0 0 240px" }, minWidth: 0 }}
+          />
+        )}
+
+        <TextField
+          select
+          size="small"
+          value={currency}
+          onChange={(e) => setCurrency(e.target.value)}
+          inputProps={{ "aria-label": "Currency" }}
+          sx={{ width: 92, flexShrink: 0 }}
+        >
+          {CURRENCIES.map((c) => (
+            <MenuItem key={c.code} value={c.code}>
+              {c.code}
+            </MenuItem>
+          ))}
+        </TextField>
+      </Toolbar>
+    </AppBar>
   );
-};
-export default Header;
+}

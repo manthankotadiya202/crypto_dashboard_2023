@@ -1,40 +1,39 @@
-import { makeStyles } from "@material-ui/core/styles";
-import "./App.css";
-import { HashRouter, Route, Routes } from "react-router-dom";
+import React, { Suspense, lazy } from "react";
+import { HashRouter, Outlet, Route, Routes } from "react-router-dom";
+import { Box, LinearProgress } from "@mui/material";
+import Header from "./components/Header";
+import Footer from "./components/Footer";
+import ScrollToTop from "./components/ScrollToTop";
 
-import Homepage from "./Pages/Homepage";
-import Coinpage from "./Pages/Coinpage";
+const HomePage = lazy(() => import("./pages/HomePage"));
+const CoinPage = lazy(() => import("./pages/CoinPage"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
-import { searchContext } from "./SearchContext";
-import { useState } from "react";
-
-const useStyles = makeStyles(() => ({
-  App: {
-    backgroundColor: "#14161a",
-    color: "white",
-  },
-}));
-
-function App() {
-  const classes = useStyles();
-  const [search, setSearch] = useState("");
-  let [isSearch, setisSearch] = useState(true);
+function Layout() {
   return (
-    <>
-      <HashRouter>
-        <div className={classes.App}>
-          <searchContext.Provider
-            value={{ search, setSearch, isSearch, setisSearch }}
-          >
-            <Routes>
-              <Route path="/" element={<Homepage />} />
-              <Route path="/coins/:id" element={<Coinpage />} />
-            </Routes>
-          </searchContext.Provider>
-        </div>
-      </HashRouter>
-    </>
+    <Box sx={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+      <Header />
+      <Box component="main" sx={{ flex: 1 }}>
+        <Suspense fallback={<LinearProgress />}>
+          <Outlet />
+        </Suspense>
+      </Box>
+      <Footer />
+    </Box>
   );
 }
 
-export default App;
+export default function App() {
+  return (
+    <HashRouter>
+      <ScrollToTop />
+      <Routes>
+        <Route element={<Layout />}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/coins/:id" element={<CoinPage />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
+    </HashRouter>
+  );
+}

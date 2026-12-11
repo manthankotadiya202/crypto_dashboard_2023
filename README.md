@@ -1,70 +1,56 @@
-# Getting Started with Create React App
+# Crypto Dashboard
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Live cryptocurrency prices built with React 18, Material UI v5 and Chart.js, powered by the free [CoinGecko API](https://www.coingecko.com/en/api).
 
-## Available Scripts
+**Live site:** https://manthankotadiya202.github.io/crypto_dashboard_2023/
 
-In the project directory, you can run:
+## Features
 
-### `npm start`
+- **Top 100 coins** with price, 1h / 24h / 7d change, 24h volume, market cap and a 7-day sparkline
+- **Sortable columns** and **instant search** (press <kbd>/</kbd> to jump to it)
+- **Watchlist**: star any coin; saved in your browser and synced across tabs
+- **Global market strip**: total market cap, 24h volume, BTC and ETH dominance
+- **Most-traded ticker tape**: pauses on hover and stays still for people who prefer reduced motion
+- **Coin pages** with:
+  - interactive price chart (24H, 7D, 30D, 90D, 1Y) with crosshair, volume tooltip and range high / low
+  - two-way coin ⇄ fiat converter
+  - market stats: 24h range bar, ATH distance, FDV, supply progress, 7d / 30d / 1y change
+  - sanitized project description with "Read more"
+- **5 currencies**: USD, CAD, EUR, GBP, INR (your choice is remembered)
+- **Auto-refresh** every 60 s while the tab is visible, plus a manual refresh button
+- Responsive down to phone width, keyboard accessible, colour is never the only trend signal
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Under the hood
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+| Concern | Approach |
+| --- | --- |
+| Rate limits | `src/api/client.js` caches responses (memory + sessionStorage, per-endpoint TTL), de-duplicates in-flight requests, retries 429s with backoff and falls back to stale data |
+| Data fetching | `useApi` hook with cancellation, background polling paused on hidden tabs |
+| State | One `CryptoContext` for currency, search and watchlist (`useLocalStorage`) |
+| Routing | `HashRouter` + lazy-loaded pages, so deep links work on GitHub Pages |
+| Security | CoinGecko HTML descriptions are sanitized with DOMPurify |
+| Tests | Jest unit tests for formatters and the API client |
+| Deploy | GitHub Actions builds, tests and publishes to `gh-pages` on every push to `main` |
 
-### `npm test`
+## Project structure
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+```
+src/
+  api/          CoinGecko client (cache, retry) and endpoints
+  components/   Header, GlobalStats, TickerTape, CoinsTable, PriceChart, Converter, ...
+  context/      CryptoContext (currency, search, watchlist)
+  hooks/        useApi, useLocalStorage, useDebounce
+  pages/        HomePage, CoinPage, NotFound
+  utils/        number / currency formatting
+  theme.js      MUI theme and palette
+```
 
-### `npm run build`
+## Scripts
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+```bash
+npm install
+npm start          # dev server on http://localhost:3000
+npm test           # unit tests
+npm run build      # production build
+npm run deploy     # manual deploy to GitHub Pages (CI does this automatically)
+```
