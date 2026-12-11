@@ -8,9 +8,9 @@ const useStyles = makeStyles({
     paddingRight: 20,
     fontFamily: "Montserrat",
     cursor: "pointer",
-    backgroundColor: onselect ? "gold" : "",
-    color: onselect ? "black" : "",
-    fontWeight: onselect ? 700 : 500,
+    backgroundColor: (props) => (props.selected ? "gold" : "transparent"),
+    color: (props) => (props.selected ? "black" : "inherit"),
+    fontWeight: (props) => (props.selected ? 700 : 500),
     "&:hover": {
       backgroundColor: "gold",
       color: "black",
@@ -20,7 +20,7 @@ const useStyles = makeStyles({
   },
 });
 const SelectButton = ({ children, selected, onClick }) => {
-  const classes = useStyles();
+  const classes = useStyles({ selected });
   return (
     <button onClick={onClick} className={classes.selectbutton}>
       {children}

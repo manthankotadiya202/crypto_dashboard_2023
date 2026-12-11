@@ -40,22 +40,41 @@ const useStyles = makeStyles({
 const CoinsTable = () => {
   const [coins, setCoins] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
   // const [search, setSearch] = useState("");
   const { search } = useContext(searchContext);
   const [page, setPage] = useState(1);
   const { currency, symbol } = CryptoState();
 
-  const fetchCoins = async () => {
+  useEffect(() => {
+    let cancelled = false;
     setLoading(true);
-    const { data } = await axios.get(CoinList(currency));
-    setCoins(data);
-    setLoading(false);
-  };
-  console.log(coins);
+    setError("");
+    axios
+      .get(CoinList(currency))
+      .then(({ data }) => {
+        if (!cancelled) setCoins(Array.isArray(data) ? data : []);
+      })
+      .catch((err) => {
+        console.error("Failed to load coins", err);
+        if (!cancelled)
+          setError(
+            err?.response?.status === 429
+              ? "Too many requests to CoinGecko. Please wait a minute and refresh."
+              : "Could not load coin prices. Please try again later."
+          );
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [currency]);
 
   useEffect(() => {
-    fetchCoins();
-  }, [currency]);
+    setPage(1);
+  }, [search]);
 
   const classes = useStyles();
   const navigate = useNavigate();
@@ -68,10 +87,11 @@ const CoinsTable = () => {
     },
   });
   const handleSearch = () => {
+    const term = (search || "").trim().toLowerCase();
     return coins.filter(
       (coin) =>
-        coin.name.toLowerCase().includes(search) ||
-        coin.symbol.toLowerCase().includes(search)
+        coin.name?.toLowerCase().includes(term) ||
+        coin.symbol?.toLowerCase().includes(term)
     );
   };
 
@@ -87,6 +107,10 @@ const CoinsTable = () => {
         <TableContainer component={Paper}>
           {loading ? (
             <LinearProgress style={{ backgroundColor: "gold" }} />
+          ) : error ? (
+            <Typography style={{ padding: 20, color: "#ff6b6b" }}>
+              {error}
+            </Typography>
           ) : (
             <Table aria-label="simple table">
               <TableHead style={{ backgroundColor: "#EEBC1D" }}>
@@ -99,7 +123,7 @@ const CoinsTable = () => {
                         fontFamily: "Montserrat",
                       }}
                       key={head}
-                      align={head === "Coin" ? "" : "right"}
+                      align={head === "Coin" ? "left" : "right"}
                     >
                       {head}
                     </TableCell>
@@ -111,12 +135,13 @@ const CoinsTable = () => {
                 {handleSearch()
                   .slice((page - 1) * 10, (page - 1) * 10 + 10)
                   .map((row) => {
-                    const profit = row.price_change_percentage_24h > 0;
+                    const change = row.price_change_percentage_24h ?? 0;
+                    const profit = change > 0;
                     return (
                       <TableRow
                         onClick={() => navigate(`/coins/${row.id}`)}
                         className={classes.row}
-                        key={row.name}
+                        key={row.id}
                       >
                         <TableCell
                           component="th"
@@ -150,22 +175,22 @@ const CoinsTable = () => {
                         </TableCell>
                         <TableCell align="right">
                           {symbol}{" "}
-                          {numberWithCommas(row.current_price.toFixed(2))}
+                          {numberWithCommas(row.current_price?.toFixed(2))}
                         </TableCell>
                         <TableCell
                           align="right"
                           style={{
-                            color: profit > 0 ? "rgb(14, 203, 129)" : "red",
+                            color: profit ? "rgb(14, 203, 129)" : "red",
                             fontWeight: 500,
                           }}
                         >
                           {profit && "+"}
-                          {row.price_change_percentage_24h.toFixed(2)}%
+                          {change.toFixed(2)}%
                         </TableCell>
                         <TableCell align="right">
                           {symbol}{" "}
                           {numberWithCommas(
-                            row.market_cap.toString().slice(0, -6)
+                            Math.round((row.market_cap ?? 0) / 1e6)
                           )}
                           M
                         </TableCell>
@@ -178,7 +203,8 @@ const CoinsTable = () => {
         </TableContainer>
         {/* Comes from @material-ui/lab */}
         <Pagination
-          count={(handleSearch()?.length / 10).toFixed(0)}
+          count={Math.ceil(handleSearch().length / 10)}
+          page={page}
           style={{
             padding: 20,
             width: "100%",

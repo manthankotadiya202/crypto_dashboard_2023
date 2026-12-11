@@ -67,24 +67,50 @@ const useStyles = makeStyles((theme) => ({
 const CoinPage = () => {
   const { id } = useParams();
   const [coin, setCoin] = useState();
+  const [error, setError] = useState("");
   const { setisSearch } = useContext(searchContext);
-  setisSearch(false);
   const { currency, symbol } = CryptoState();
-
-  const fetchCoin = async () => {
-    const { data } = await axios.get(SingleCoin(id));
-
-    setCoin(data);
-  };
-
-  useEffect(() => {
-    fetchCoin();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   const classes = useStyles();
 
+  useEffect(() => {
+    setisSearch(false);
+  }, [setisSearch]);
+
+  useEffect(() => {
+    let cancelled = false;
+    setCoin(undefined);
+    setError("");
+    axios
+      .get(SingleCoin(id))
+      .then(({ data }) => {
+        if (!cancelled) setCoin(data);
+      })
+      .catch((err) => {
+        console.error("Failed to load coin", err);
+        if (!cancelled)
+          setError(
+            err?.response?.status === 429
+              ? "Too many requests to CoinGecko. Please wait a minute and refresh."
+              : "Could not load this coin. Please try again later."
+          );
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
+
+  if (error)
+    return (
+      <>
+        <Header />
+        <Typography style={{ padding: 40, color: "#ff6b6b" }}>{error}</Typography>
+      </>
+    );
+
   if (!coin) return <LinearProgress style={{ backgroundColor: "gold" }} />;
+
+  const cur = currency.toLowerCase();
+  const firstSentence = (coin?.description?.en || "").split(". ")[0];
 
   return (
     <>
@@ -102,7 +128,7 @@ const CoinPage = () => {
         <div className={classes.container}>
           <div className={classes.sidebar}>
             <img
-              src={coin?.image.large}
+              src={coin?.image?.large}
               alt={coin?.name}
               height="200"
               style={{ marginBottom: 20 }}
@@ -111,7 +137,7 @@ const CoinPage = () => {
               {coin?.name}
             </Typography>
             <Typography variant="subtitle1" className={classes.description}>
-              {ReactHtmlParser(coin?.description.en.split(". ")[0])}.
+              {firstSentence ? <>{ReactHtmlParser(firstSentence)}.</> : null}
             </Typography>
             <div className={classes.marketData}>
               <span style={{ display: "flex" }}>
@@ -141,9 +167,7 @@ const CoinPage = () => {
                   }}
                 >
                   {symbol}{" "}
-                  {numberWithCommas(
-                    coin?.market_data.current_price[currency.toLowerCase()]
-                  )}
+                  {numberWithCommas(coin?.market_data?.current_price?.[cur])}
                 </Typography>
               </span>
               <span style={{ display: "flex" }}>
@@ -159,9 +183,7 @@ const CoinPage = () => {
                 >
                   {symbol}{" "}
                   {numberWithCommas(
-                    coin?.market_data.market_cap[currency.toLowerCase()]
-                      .toString()
-                      .slice(0, -6)
+                    Math.round((coin?.market_data?.market_cap?.[cur] ?? 0) / 1e6)
                   )}
                   M
                 </Typography>

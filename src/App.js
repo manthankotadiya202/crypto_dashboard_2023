@@ -1,6 +1,6 @@
 import { makeStyles } from "@material-ui/core/styles";
 import "./App.css";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { HashRouter, Route, Routes } from "react-router-dom";
 
 import Homepage from "./Pages/Homepage";
 import Coinpage from "./Pages/Coinpage";
@@ -21,7 +21,7 @@ function App() {
   let [isSearch, setisSearch] = useState(true);
   return (
     <>
-      <BrowserRouter basename="/crypto_dashboard_2023">
+      <HashRouter>
         <div className={classes.App}>
           <searchContext.Provider
             value={{ search, setSearch, isSearch, setisSearch }}
@@ -32,7 +32,7 @@ function App() {
             </Routes>
           </searchContext.Provider>
         </div>
-      </BrowserRouter>
+      </HashRouter>
     </>
   );
 }

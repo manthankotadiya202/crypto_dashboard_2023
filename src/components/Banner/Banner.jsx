@@ -5,7 +5,7 @@ import Carousel from "./Carousel";
 
 const useStyles = makeStyles((theme) => ({
   banner: {
-    backgroundImage: "url(./bannerPic.jpg)",
+    backgroundImage: `url(${process.env.PUBLIC_URL}/bannerPic.jpg)`,
   },
   bannerContent: {
     height: 400,

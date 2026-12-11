@@ -77,13 +77,12 @@ const Header = () => {
   const { setSearch, isSearch } = useContext(searchContext);
 
   const { currency, setCurrency } = CryptoState();
-  console.log(isSearch);
   const darkTheme = createTheme({
     palette: {
       primary: {
         main: "#fff",
-        type: "dark",
       },
+      type: "dark",
     },
   });
 
@@ -94,6 +93,7 @@ const Header = () => {
           <div>
             <Toolbar>
               <Typography
+                component="div"
                 onClick={() => navigate("/")}
                 className={classes.title}
               >

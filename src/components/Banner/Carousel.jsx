@@ -8,7 +8,10 @@ import { TrendingCoins } from "../../config/api";
 import { CryptoState } from "../../CryptoContext";
 
 export function numberWithCommas(x) {
-  return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  if (x === null || x === undefined || x === "") return "-";
+  const [int, dec] = x.toString().split(".");
+  const withCommas = int.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return dec !== undefined ? `${withCommas}.${dec}` : withCommas;
 }
 const useStyles = makeStyles((theme) => ({
   carousel: {
@@ -30,16 +33,17 @@ const Carousel = () => {
   const [trending, setTrending] = useState([]);
   const { currency, symbol } = CryptoState();
 
-  const fetchTrendingCoins = async () => {
-    const { data } = await axios.get(TrendingCoins(currency));
-
-    console.log(data);
-    setTrending(data);
-  };
-
   useEffect(() => {
-    fetchTrendingCoins();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    let cancelled = false;
+    axios
+      .get(TrendingCoins(currency))
+      .then(({ data }) => {
+        if (!cancelled && Array.isArray(data)) setTrending(data);
+      })
+      .catch((err) => console.error("Failed to load trending coins", err));
+    return () => {
+      cancelled = true;
+    };
   }, [currency]);
 
   const classes = useStyles();
@@ -47,7 +51,11 @@ const Carousel = () => {
     let profit = coin?.price_change_percentage_24h >= 0;
 
     return (
-      <Link className={classes.carouselItem} to={`/coins/${coin.id}`}>
+      <Link
+        key={coin.id}
+        className={classes.carouselItem}
+        to={`/coins/${coin.id}`}
+      >
         <img
           src={coin?.image}
           alt={coin.name}
@@ -65,7 +73,7 @@ const Carousel = () => {
           &nbsp;
           <div
             style={{
-              color: profit > 0 ? "rgb(14, 203, 129)" : "red",
+              color: profit ? "rgb(14, 203, 129)" : "red",
               fontWeight: 500,
             }}
           >
@@ -74,7 +82,7 @@ const Carousel = () => {
           </div>
         </span>
         <span style={{ fontSize: 22, fontWeight: 500 }}>
-          {symbol} {numberWithCommas(coin?.current_price.toFixed(2))}
+          {symbol} {numberWithCommas(coin?.current_price?.toFixed(2))}
         </span>
       </Link>
     );

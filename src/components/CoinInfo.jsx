@@ -63,26 +63,49 @@ const CoinInfo = ({ coin }) => {
   const [days, setDays] = useState(1);
   const { currency } = CryptoState();
   const [flag, setflag] = useState(false);
+  const [error, setError] = useState("");
 
   const classes = useStyles();
 
-  const fetchHistoricData = async () => {
-    const { data } = await axios.get(HistoricalChart(coin.id, days, currency));
-    setflag(true);
-    setHistoricData(data.prices);
-  };
-
-  console.log(coin);
-
   useEffect(() => {
-    fetchHistoricData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currency, days]);
+    let cancelled = false;
+    setflag(false);
+    setError("");
+    axios
+      .get(HistoricalChart(coin.id, days, currency))
+      .then(({ data }) => {
+        if (cancelled) return;
+        setHistoricData(data?.prices || []);
+        setflag(true);
+      })
+      .catch((err) => {
+        console.error("Failed to load chart", err);
+        if (!cancelled)
+          setError(
+            err?.response?.status === 429
+              ? "Too many requests to CoinGecko. Please wait a minute and try again."
+              : "Could not load chart data."
+          );
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [coin.id, currency, days]);
+
+  const formatTime = (date) => {
+    const h = date.getHours();
+    const m = String(date.getMinutes()).padStart(2, "0");
+    const suffix = h >= 12 ? "PM" : "AM";
+    const h12 = h % 12 === 0 ? 12 : h % 12;
+    return `${h12}:${m} ${suffix}`;
+  };
 
   return (
     <ThemeProvider theme={darkTheme}>
       <div className={classes.container}>
-        {!historicData || flag === false ? (
+        {error ? (
+          <div style={{ color: "#ff6b6b", padding: 20 }}>{error}</div>
+        ) : !historicData || flag === false ? (
           <CircularProgress
             style={{ color: "gold" }}
             size={250}
@@ -93,12 +116,10 @@ const CoinInfo = ({ coin }) => {
             <Line
               data={{
                 labels: historicData.map((coin) => {
-                  let date = new Date(coin[0]);
-                  let time =
-                    date.getHours() > 12
-                      ? `${date.getHours() - 12}:${date.getMinutes()} PM`
-                      : `${date.getHours()}:${date.getMinutes()} AM`;
-                  return days === 1 ? time : date.toLocaleDateString();
+                  const date = new Date(coin[0]);
+                  return days === 1
+                    ? formatTime(date)
+                    : date.toLocaleDateString();
                 }),
 
                 datasets: [
@@ -128,12 +149,7 @@ const CoinInfo = ({ coin }) => {
               {chartDays.map((day) => (
                 <SelectButton
                   key={day.value}
-                  onClick={() => {
-                    setDays(day.value);
-                    if (day.value !== days) {
-                      setflag(false);
-                    }
-                  }}
+                  onClick={() => setDays(day.value)}
                   selected={day.value === days}
                 >
                   {day.label}
